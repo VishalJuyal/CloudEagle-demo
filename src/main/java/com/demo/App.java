@@ -1,8 +1,6 @@
 package com.demo;
 
 import com.dropbox.core.*;
-import com.dropbox.core.v2.DbxClientV2;
-
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -37,24 +35,30 @@ public class App {
         System.out.println("\nACCESS TOKEN:");
         System.out.println(ACCESS_TOKEN);
 
-        // --- Calling Team members list API using HTTP POST ---
-        System.out.println("\n---- TEAM MEMBERS ----");
+        System.out.println("\n TEAM MEMBERS");
+        System.out.println(makePostRequest(
+                "https://api.dropboxapi.com/2/team/members/list",
+                ACCESS_TOKEN,
+                "{\"limit\":100}"
+        ));
 
-        URL url = new URL("https://api.dropboxapi.com/2/team/members/list");
+        System.out.println("\n SIGN-IN EVENTS");
+        System.out.println(makePostRequest(
+                "https://api.dropboxapi.com/2/team_log/get_events",
+                ACCESS_TOKEN,
+                "{\"limit\":10}"
+        ));
+    }
+
+    private static String makePostRequest(String apiUrl, String token, String body) throws Exception {
+        URL url = new URL(apiUrl);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
-
-        conn.setRequestProperty("Authorization", "Bearer " + ACCESS_TOKEN);
+        conn.setRequestProperty("Authorization", "Bearer " + token);
         conn.setRequestProperty("Content-Type", "application/json");
-
-        String body = "{\"limit\": 100}";
         conn.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8));
-
-        InputStream responseStream = conn.getInputStream();
-        String result = new String(responseStream.readAllBytes(), StandardCharsets.UTF_8);
-
-        System.out.println(result);
+        InputStream is = conn.getInputStream();
+        return new String(is.readAllBytes(), StandardCharsets.UTF_8);
     }
 }
